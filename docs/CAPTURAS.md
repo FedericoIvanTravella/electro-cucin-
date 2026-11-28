@@ -6,7 +6,7 @@ en formato **PNG** y sin `fullPage` (se captura el viewport, igual que lo que ve
 
 | Archivo | Qué demuestra | Cómo regenerarla |
 | --- | --- | --- |
-| [`01-home.png`](capturas/01-home.png) | Home: hero, categorías, beneficios (envío gratis, garantía, cuotas, 30% para mayores) y productos destacados. | `http://localhost:3001/` → esperar a que carguen las cards → capturar. |
+| [`01-home.png`](capturas/01-home.png) | Home: escaparate editorial con collage de fotos reales, barra de confianza (envío gratis, garantía, cuotas, 30% para mayores), categorías con foto y productos destacados. | `http://localhost:3001/` → esperar a que carguen las fotos del hero y las cards → capturar. |
 | [`02-catalogo.png`](capturas/02-catalogo.png) | Catálogo: filtros por categoría, orden, buscador y grilla de productos con precio/oferta. | `http://localhost:3001/productos` → capturar con la grilla visible. |
 | [`03-producto.png`](capturas/03-producto.png) | Detalle de producto: foto, precio, cuotas, stock, favoritos y botones **Comprar ahora** / **Agregar al carrito**. | `http://localhost:3001/producto/1` → capturar sin abrir modales. |
 | [`04-carrito.png`](capturas/04-carrito.png) | Carrito con un producto, aviso de envío gratis y resumen del pedido. | Desde el detalle, clic en **Agregar al carrito** → ir a `http://localhost:3001/carrito`. |

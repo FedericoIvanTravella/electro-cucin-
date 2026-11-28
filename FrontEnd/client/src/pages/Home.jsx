@@ -9,6 +9,8 @@ import { useTema } from '../context/TemaContext'
 import { api } from '../lib/api'
 import { dinero, imagenProducto, ahorroPorcentaje, fotoRecargada } from '../lib/format'
 
+const BASE = import.meta.env.BASE_URL || '/'
+
 const beneficios = [
   { icono: 'fi-rr-shipping-fast', titulo: 'Envío sin cargo', texto: 'En compras superiores a $150.000 en todo el país.' },
   { icono: 'fi-rr-shield-check', titulo: '2 años de garantía', texto: 'Todos los electrodomésticos con servicio técnico oficial.' },
@@ -17,10 +19,10 @@ const beneficios = [
 ]
 
 const categorias = [
-  { nombre: 'Cocción', icono: 'fi-rr-pot', texto: 'Hornos, freidoras y anafes' },
-  { nombre: 'Preparación', icono: 'fi-rr-blender', texto: 'Batidoras, licuadoras y procesadoras' },
-  { nombre: 'Cafetería', icono: 'fi-rr-mug-hot', texto: 'Cafeteras, pavas y tostadoras' },
-  { nombre: 'Limpieza', icono: 'fi-rr-spray-can-sparkles', texto: 'Lavavajillas y extractores' }
+  { nombre: 'Cocción', icono: 'fi-rr-pot', texto: 'Hornos, freidoras y anafes', foto: `${BASE}productos/1.jpg` },
+  { nombre: 'Preparación', icono: 'fi-rr-blender', texto: 'Batidoras, licuadoras y procesadoras', foto: `${BASE}productos/8.webp` },
+  { nombre: 'Cafetería', icono: 'fi-rr-mug-hot', texto: 'Cafeteras, pavas y tostadoras', foto: `${BASE}productos/38.jpg` },
+  { nombre: 'Limpieza', icono: 'fi-rr-spray-can-sparkles', texto: 'Lavavajillas y extractores', foto: `${BASE}productos/71.jpg` }
 ]
 
 export default function Home() {
@@ -55,9 +57,9 @@ export default function Home() {
     ? destacados.reduce((min, p) => (p.precio < min.precio ? p : min), destacados[0])
     : null
 
-  // Producto destacado con imagen real para el hero (reemplaza los emojis).
-  const productoHero = destacados.find((p) => imagenProducto(p)) || destacados[0] || null
-  const imagenHero = productoHero ? imagenProducto(productoHero) : null
+  // Collage editorial: hasta tres productos reales con foto, tomados de los más vendidos.
+  const fotosHero = destacados.filter((p) => imagenProducto(p)).slice(0, 3)
+  const productoHero = fotosHero[0] || null
 
   return (
     <div className="home">
@@ -106,23 +108,42 @@ export default function Home() {
           </ul>
         </div>
         <div className="hero__arte">
-          {imagenHero ? (
-            <div className="hero__producto">
-              <Link to={`/producto/${productoHero.id}`} className="hero__producto-enlace" aria-label={`Ver ${productoHero.nombre}`}>
-                <img
-                  src={imagenHero}
-                  alt={productoHero.nombre}
-                  className={`hero__producto-img ${fotoRecargada(productoHero) ? 'foto-serenada' : ''}`}
-                />
-                <span className="hero__producto-etiqueta">{productoHero.categoria}</span>
-                <span className="hero__producto-oferta">
-                  <i className="fi fi-rr-badge-percent" aria-hidden="true" /> {ahorroPorcentaje(productoHero.precio, productoHero.precio_tachado)}% OFF
-                </span>
-                <span className="hero__producto-precio">
-                  <small>{productoHero.nombre.length > 38 ? productoHero.nombre.slice(0, 38) + '…' : productoHero.nombre}</small>
-                  <strong>{dinero(productoHero.precio)}</strong>
-                </span>
-              </Link>
+          {productoHero ? (
+            <div className="hero__collage">
+              {fotosHero.map((producto, i) => (
+                <Link
+                  key={producto.id}
+                  to={`/producto/${producto.id}`}
+                  className={`hero__foto ${
+                    i === 0
+                      ? 'hero__foto--principal'
+                      : `hero__foto--secundaria hero__foto--secundaria--${i === 1 ? 'a' : 'b'}`
+                  }`}
+                >
+                  <img
+                    src={imagenProducto(producto)}
+                    alt={producto.nombre}
+                    className={fotoRecargada(producto) ? 'foto-serenada' : ''}
+                  />
+                  {i === 0 ? (
+                    <>
+                      <span className="hero__foto-etiqueta">{producto.categoria}</span>
+                      {ahorroPorcentaje(producto.precio, producto.precio_tachado) > 0 && (
+                        <span className="hero__foto-oferta">
+                          <i className="fi fi-rr-badge-percent" aria-hidden="true" />{' '}
+                          {ahorroPorcentaje(producto.precio, producto.precio_tachado)}% OFF
+                        </span>
+                      )}
+                      <span className="hero__foto-precio">
+                        <small>{producto.nombre}</small>
+                        <strong>{dinero(producto.precio)}</strong>
+                      </span>
+                    </>
+                  ) : (
+                    <span className="hero__foto-mini">{producto.nombre}</span>
+                  )}
+                </Link>
+              ))}
             </div>
           ) : (
             <div className="hero__plato" aria-hidden="true">
@@ -135,18 +156,21 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="beneficios">
-        {beneficios.map((b, i) => (
-          <Revelar key={b.titulo} delay={i * 90}>
-            <article className="beneficio">
-              <span className="beneficio__icono" aria-hidden="true">
-                <i className={`fi ${b.icono}`} />
-              </span>
-              <h3>{b.titulo}</h3>
-              <p>{b.texto}</p>
-            </article>
-          </Revelar>
-        ))}
+      <section className="beneficios-seccion">
+        <h2 className="sr-only">Beneficios de comprar en Electro Cuciné</h2>
+        <div className="beneficios">
+          {beneficios.map((b, i) => (
+            <Revelar key={b.titulo} delay={i * 90}>
+              <article className="beneficio">
+                <span className="beneficio__icono" aria-hidden="true">
+                  <i className={`fi ${b.icono}`} />
+                </span>
+                <h3>{b.titulo}</h3>
+                <p>{b.texto}</p>
+              </article>
+            </Revelar>
+          ))}
+        </div>
       </section>
 
       <Revelar as="section" className="seccion">
@@ -163,12 +187,17 @@ export default function Home() {
                 to={`/productos?categoria=${encodeURIComponent(c.nombre)}`}
                 className="card categoria-card"
               >
-                <span className="categoria-card__icono" aria-hidden="true">
-                  <i className={`fi ${c.icono}`} />
+                <img src={c.foto} alt="" className="categoria-card__foto" loading="lazy" />
+                <span className="categoria-card__contenido">
+                  <span className="categoria-card__icono" aria-hidden="true">
+                    <i className={`fi ${c.icono}`} />
+                  </span>
+                  <h3 className="categoria-card__titulo">{c.nombre}</h3>
+                  <p className="categoria-card__texto">{c.texto}</p>
+                  <span className="categoria-card__link">
+                    Ver productos <i className="fi fi-rr-arrow-right" aria-hidden="true" />
+                  </span>
                 </span>
-                <h3>{c.nombre}</h3>
-                <p>{c.texto}</p>
-                <span className="categoria-card__link">Ver productos <i className="fi fi-rr-arrow-right" aria-hidden="true" /></span>
               </Link>
             </Revelar>
           ))}
@@ -229,7 +258,8 @@ export default function Home() {
       </Revelar>
 
       <Revelar as="section" className="descuento">
-        <div>
+        <span className="descuento__numero" aria-hidden="true">30%</span>
+        <div className="descuento__texto">
           <h2>Beneficio para mayores de 65 años</h2>
           <p>
             Registrate con tu fecha de nacimiento y, si tenés 65 años o más, el sistema aplica

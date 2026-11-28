@@ -908,8 +908,8 @@ textarea:focus {
 /* ---------- Listado y filtros (estilo marketplace) ---------- */
 .listado {
   display: grid;
-  grid-template-columns: 255px 1fr;
-  gap: 1.25rem;
+  grid-template-columns: 225px 1fr;
+  gap: 1rem;
   align-items: start;
 }
 
@@ -1001,6 +1001,15 @@ textarea:focus {
 
 .listado__contenido {
   min-width: 0;
+}
+
+/* Catálogo más denso: 3 columnas en notebook y 4 en desktop ancho.
+   La grilla de la home y de favoritos conserva su tamaño original. */
+@media (min-width: 521px) {
+  .listado .grilla-productos {
+    grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+    gap: 0.9rem;
+  }
 }
 
 .listado__barra {
@@ -5432,9 +5441,9 @@ textarea:focus {
 /* ---------- Barra superior: chips rápidos ---------- */
 .top-chips {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.4rem;
-  padding: 0.55rem 0.15rem 0.35rem;
+  padding: 0.55rem 0.15rem 0.45rem;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -5453,6 +5462,7 @@ textarea:focus {
   font-size: 0.78rem;
   font-weight: 600;
   white-space: nowrap;
+  flex: 0 0 auto;
   cursor: pointer;
   transition: all 0.15s;
 }

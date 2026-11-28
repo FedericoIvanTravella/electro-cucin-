@@ -29,7 +29,7 @@ El superusuario se crea **en el primer arranque** desde variables de entorno (ve
 | Vista | Captura | Qué demuestra |
 | --- | --- | --- |
 | Inicio | <img src="docs/capturas/01-home.png" alt="Inicio de Electro Cuciné con collage de productos, categorías con foto y barra de beneficios" width="260"> | Escaparate editorial: collage real, categorías con foto y beneficios. |
-| Catálogo | <img src="docs/capturas/02-catalogo.png" alt="Catálogo de productos con filtros y grilla" width="260"> | Filtros, buscador y grilla de productos. |
+| Catálogo | <img src="docs/capturas/02-catalogo.png" alt="Catálogo de productos con filtros y grilla densa" width="260"> | Filtros, chips rápidos y grilla densa de productos. |
 | Producto | <img src="docs/capturas/03-producto.png" alt="Detalle de producto con precio, stock y botones de compra" width="260"> | Detalle, precio, cuotas, stock y compra. |
 | Carrito | <img src="docs/capturas/04-carrito.png" alt="Carrito con un producto y resumen del pedido" width="260"> | Carrito, envío gratis y resumen. |
 | Nero | <img src="docs/capturas/05-chat-nero.png" alt="Chat de Nero respondiendo con freidoras reales" width="260"> | Asistente con productos reales y enlaces. |

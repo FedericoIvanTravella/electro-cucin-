@@ -6,7 +6,7 @@ import { GrillaSkeleton } from '../components/SkeletonProducto'
 import EstadoVacio from '../components/EstadoVacio'
 import { useToast } from '../context/ToastContext'
 import { api } from '../lib/api'
-import { ahorroPorcentaje, dinero } from '../lib/format'
+import { ahorroPorcentaje, dinero, imagenProducto } from '../lib/format'
 import { landingDe } from '../data/landings'
 import { useTitulo } from '../lib/useTitulo'
 
@@ -712,8 +712,8 @@ export default function Productos() {
                     <button type="button" className="comparar-quitar" onClick={() => quitarDeComparacion(p.id)} aria-label="Quitar">
                       <i className="fi fi-rr-x" aria-hidden="true" />
                     </button>
-                    {p.imagen && (String(p.imagen) === '0' || /\d+/.test(String(p.imagen))) ? (
-                      <img src={`${import.meta.env.BASE_URL}productos/${String(p.imagen).replace(/[^\d]/g, '') || p.imagen}.jpg`} alt={p.nombre} />
+                    {imagenProducto(p) ? (
+                      <img src={imagenProducto(p)} alt={p.nombre} />
                     ) : (
                       <span className="comparar-icono" aria-hidden="true"><i className="fi fi-rr-utensils" /></span>
                     )}

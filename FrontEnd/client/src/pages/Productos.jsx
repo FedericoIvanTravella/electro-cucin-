@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import Revelar from '../components/Revelar'
@@ -42,6 +43,21 @@ export default function Productos() {
   const [ladoAbierto, setLadoAbierto] = useState(false)
   const [indiceSugerencia, setIndiceSugerencia] = useState(-1)
   const [sugerenciasAbiertas, setSugerenciasAbiertas] = useState(false)
+
+  // La comparación se abre arriba de todo: bloquea el scroll del fondo y permite cerrar con Escape.
+  useEffect(() => {
+    if (!compararAbierto) return
+    const overflowAnterior = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const alTeclear = (evento) => {
+      if (evento.key === 'Escape') setCompararAbierto(false)
+    }
+    document.addEventListener('keydown', alTeclear)
+    return () => {
+      document.body.style.overflow = overflowAnterior
+      document.removeEventListener('keydown', alTeclear)
+    }
+  }, [compararAbierto])
 
   useEffect(() => {
     const controlador = new AbortController()
@@ -686,7 +702,8 @@ export default function Productos() {
         </aside>
       )}
 
-      {compararAbierto && comparando.length >= 2 && (
+      {compararAbierto && comparando.length >= 2 &&
+        createPortal(
         <div
           className="comparar-modal"
           role="dialog"
@@ -739,7 +756,8 @@ export default function Productos() {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   )

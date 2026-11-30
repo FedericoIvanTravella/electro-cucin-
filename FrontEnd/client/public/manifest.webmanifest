@@ -3,15 +3,15 @@
   "short_name": "Electro Cuciné",
   "description": "Electrodomésticos de cocina con envío a todo el país, 12 cuotas sin interés, 2 años de garantía y 30% de descuento para mayores de 65.",
   "lang": "es-AR",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#f2542d",
+  "theme_color": "#0f5ec7",
   "orientation": "portrait",
   "categories": ["shopping"],
   "icons": [
     {
-      "src": "/logo.png",
+      "src": "logo.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

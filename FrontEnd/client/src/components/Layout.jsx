@@ -4,12 +4,11 @@ import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import { useFavoritos } from '../context/FavoritosContext'
 import { useTema } from '../context/TemaContext'
-import { useToast } from '../context/ToastContext'
 import Nieve from './Nieve'
 import Guirnalda from './Guirnalda'
 import VolverArriba from './VolverArriba'
 import ChatNero from './ChatNero'
-import { api } from '../lib/api'
+import TemaSelector from './TemaSelector'
 
 // Cuenta regresiva para Navidad (se calcula al cargar el módulo).
 const diasNavidad = (() => {
@@ -86,7 +85,6 @@ function Navbar() {
   const { usuario, esAdmin, salir, revocarSesiones } = useAuth()
   const { totales } = useCart()
   const { cantidad: favs } = useFavoritos()
-  const { tema, alternar, alternarNavideño } = useTema()
   const [menuAbierto, setMenuAbierto] = useState(false)
   const [cuentaAbierta, setCuentaAbierta] = useState(false)
   const cuentaRef = useRef(null)
@@ -142,27 +140,6 @@ function Navbar() {
   const inicial = String(usuario?.nombre || usuario?.username || '?').trim().charAt(0).toUpperCase() || '?'
   const claseNav = ({ isActive }) => (isActive ? 'activo' : undefined)
 
-  const apariencia = (
-    <div className="cuenta-menu__apariencia">
-      <p className="cuenta-menu__rotulo">Apariencia</p>
-      <button type="button" className="cuenta-menu__opcion" onClick={alternar} aria-pressed={tema === 'oscuro'}>
-        <i className={`fi ${tema === 'oscuro' ? 'fi-rr-sun' : 'fi-rr-moon'}`} aria-hidden="true" />
-        <span>{tema === 'oscuro' ? 'Tema claro' : 'Tema oscuro'}</span>
-        <span className="cuenta-menu__estado">{tema === 'oscuro' ? 'Sí' : 'No'}</span>
-      </button>
-      <button
-        type="button"
-        className="cuenta-menu__opcion"
-        onClick={alternarNavideño}
-        aria-pressed={tema === 'navideño'}
-      >
-        <i className="fi fi-rr-tree" aria-hidden="true" />
-        <span>Modo navideño</span>
-        <span className="cuenta-menu__estado">{tema === 'navideño' ? 'Sí' : 'No'}</span>
-      </button>
-    </div>
-  )
-
   return (
     <header className="navbar">
       <div className="navbar__interior contenedor">
@@ -212,15 +189,19 @@ function Navbar() {
           <NavLink to="/productos" className={claseNav}>
             Productos
           </NavLink>
-          <NavLink to="/blog" className={claseNav}>
-            Blog
+          <NavLink to="/nosotros" className={claseNav}>
+            Nosotros
           </NavLink>
-          <NavLink to="/ayuda" className={claseNav}>
-            Ayuda
-          </NavLink>
+
+          <div className="tema-menu-movil">
+            <p className="tema-menu-movil__rotulo">Apariencia</p>
+            <TemaSelector variante="etiquetado" />
+          </div>
         </nav>
 
         <div className="navbar__acciones" ref={cuentaRef}>
+          <TemaSelector variante="escritorio" />
+          <TemaSelector variante="ciclo" />
           <Link
             to="/favoritos"
             className="accion-icono"
@@ -291,8 +272,6 @@ function Navbar() {
                       )}
                     </nav>
 
-                    {apariencia}
-
                     <div className="cuenta-menu__separador" />
                     <button type="button" className="cuenta-menu__salir" onClick={salirYcerrar}>
                       <i className="fi fi-rr-sign-out-alt" aria-hidden="true" /> Cerrar sesión
@@ -330,8 +309,6 @@ function Navbar() {
                         <i className="fi fi-rr-interrogation" aria-hidden="true" /> Ayuda y contacto
                       </Link>
                     </nav>
-
-                    {apariencia}
                   </>
                 )}
               </div>
@@ -358,33 +335,13 @@ function Navbar() {
 }
 
 function Footer() {
-  const { mostrar } = useToast()
-  const [emailNewsletter, setEmailNewsletter] = useState('')
-  const [suscribiendo, setSuscribiendo] = useState(false)
-
-  const enviarNewsletter = async (e) => {
-    e.preventDefault()
-    const correo = emailNewsletter.trim()
-    if (!correo) return
-    setSuscribiendo(true)
-    try {
-      const data = await api('/newsletter', { method: 'POST', body: { email: correo } })
-      mostrar(data?.mensaje || '¡Gracias por suscribirte!', 'exito')
-      setEmailNewsletter('')
-    } catch (error) {
-      mostrar(error?.message || 'No pudimos suscribirte. Probá de nuevo.', 'error')
-    } finally {
-      setSuscribiendo(false)
-    }
-  }
-
   return (
     <footer className="footer">
       <div className="contenedor footer__interior">
-        <div>
+        <div className="footer__col footer__col--marca">
           <img src={`${BASE}logo.png`} alt="Electro Cuciné" className="footer__logo" />
           <p className="footer__marca">Electro Cuciné</p>
-          <p>Electrodomésticos de cocina para todos los días.</p>
+          <p className="footer__bajada">Electrodomésticos de cocina para todos los días.</p>
           <div className="footer__social">
             <a href="https://www.instagram.com/electrocucine" aria-label="Instagram" title="Instagram">
               <i className="fi fi-brands-instagram" />
@@ -392,88 +349,45 @@ function Footer() {
             <a href="https://www.facebook.com/electrocucine" aria-label="Facebook" title="Facebook">
               <i className="fi fi-brands-facebook" />
             </a>
-            <a href="https://www.youtube.com/@electrocucine" aria-label="YouTube" title="YouTube">
-              <i className="fi fi-brands-youtube" />
-            </a>
             <a href="https://wa.me/5491100000000" aria-label="WhatsApp" title="WhatsApp">
               <i className="fi fi-brands-whatsapp" />
             </a>
-            <a
-              href="https://github.com/FedericoIvanTravella/electro-cucin-"
-              aria-label="Código fuente en GitHub"
-              title="Ver el código en GitHub"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <i className="fi fi-brands-github" />
-            </a>
           </div>
         </div>
-        <div>
-          <p className="footer__titulo">Atención al cliente</p>
-          <p>Av. Siempreviva 742 · 0800-123-4567</p>
-          <p>lunes a sábados de 9 a 20 h</p>
-          <p>
-            <Link to="/ayuda">Ayuda al comprador</Link>
-          </p>
-          <p>
-            <Link to="/blog">Blog y consejos</Link>
-          </p>
+
+        <div className="footer__col">
+          <p className="footer__titulo">Tienda</p>
+          <nav className="footer__links" aria-label="Enlaces de la tienda">
+            <Link to="/productos">Catálogo</Link>
+            <Link to="/nosotros">Nosotros</Link>
+            <Link to="/favoritos">Favoritos</Link>
+            <Link to="/ayuda">Ayuda y contacto</Link>
+          </nav>
         </div>
-        <div>
-          <p className="footer__titulo">Confianza</p>
-          <ul className="footer__confianza">
-            <li>
-              <i className="fi fi-rr-shipping-fast" aria-hidden="true" /> Envío gratis +$150.000
-            </li>
-            <li>
-              <i className="fi fi-rr-shield-check" aria-hidden="true" /> 2 años de garantía oficial
-            </li>
-            <li>
-              <i className="fi fi-rr-undo" aria-hidden="true" /> 30 días para cambios
-            </li>
-          </ul>
-        </div>
-        <div>
-          <p className="footer__titulo">Medios de pago</p>
-          <ul className="footer__pagos">
+
+        <div className="footer__col">
+          <p className="footer__titulo">Contacto</p>
+          <p className="footer__dato">
+            <i className="fi fi-rr-map-marker" aria-hidden="true" /> Av. Siempreviva 742
+          </p>
+          <p className="footer__dato">
+            <i className="fi fi-rr-phone-call" aria-hidden="true" /> 0800-123-4567
+          </p>
+          <p className="footer__dato">
+            <i className="fi fi-rr-clock" aria-hidden="true" /> Lun a sáb · 9 a 20 h
+          </p>
+          <ul className="footer__pagos" aria-label="Medios de pago">
             <li>VISA</li>
             <li>Mastercard</li>
-            <li>Amex</li>
             <li>Débito</li>
-            <li>Naranja X</li>
             <li>Transferencia</li>
           </ul>
-          <p className="footer__nota">Hasta 12 cuotas sin interés.</p>
-        </div>
-        <div>
-          <p className="footer__titulo">Newsletter</p>
-          <p>Recibí ofertas y novedades antes que nadie.</p>
-          <form className="footer__newsletter" onSubmit={enviarNewsletter}>
-            <input
-              type="email"
-              required
-              value={emailNewsletter}
-              onChange={(e) => setEmailNewsletter(e.target.value)}
-              placeholder="tu@correo.com"
-              aria-label="Correo para el newsletter"
-            />
-            <button type="submit" className="boton boton--primario boton--chico" disabled={suscribiendo}>
-              {suscribiendo ? 'Enviando…' : 'Suscribirme'}
-            </button>
-          </form>
         </div>
       </div>
+
       <p className="footer__legal">
         <Link to="/terminos">Términos y condiciones</Link> · <Link to="/privacidad">Privacidad</Link> ·{' '}
-        <Link to="/devoluciones">Devoluciones</Link> ·{' '}
-        <a
-          href="https://github.com/FedericoIvanTravella/electro-cucin-"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Código en GitHub
-        </a>
+        <Link to="/devoluciones">Devoluciones</Link>
         <br />
         © {new Date().getFullYear()} Electro Cuciné · Proyecto académico · Íconos por{' '}
         <a href="https://www.flaticon.com" target="_blank" rel="noreferrer">

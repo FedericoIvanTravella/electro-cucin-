@@ -1,4 +1,4 @@
-import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import PaginaError from './components/PaginaError.jsx'
@@ -15,8 +15,7 @@ import Recuperar from './pages/Recuperar.jsx'
 import Restablecer from './pages/Restablecer.jsx'
 import MisCompras from './pages/MisCompras.jsx'
 import Ayuda from './pages/Ayuda.jsx'
-import Blog from './pages/Blog.jsx'
-import BlogArticulo from './pages/BlogArticulo.jsx'
+import Nosotros from './pages/Nosotros.jsx'
 import Legal from './pages/Legal.jsx'
 import Admin from './pages/Admin.jsx'
 import ErrorCodigo from './pages/ErrorCodigo.jsx'
@@ -57,8 +56,9 @@ export default function App() {
           <Route path="/producto/:id" element={<Producto />} />
           <Route path="/favoritos" element={<Favoritos />} />
           <Route path="/ayuda" element={<Ayuda />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/:slug" element={<BlogArticulo />} />
+          <Route path="/nosotros" element={<Nosotros />} />
+          <Route path="/blog" element={<Navigate to="/nosotros" replace />} />
+          <Route path="/blog/:slug" element={<Navigate to="/nosotros" replace />} />
           <Route path="/terminos" element={<Legal />} />
           <Route path="/privacidad" element={<Legal />} />
           <Route path="/devoluciones" element={<Legal />} />

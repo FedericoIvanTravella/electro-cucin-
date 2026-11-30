@@ -57,9 +57,11 @@ export default function Home() {
     ? destacados.reduce((min, p) => (p.precio < min.precio ? p : min), destacados[0])
     : null
 
-  // Collage editorial: hasta tres productos reales con foto, tomados de los más vendidos.
-  const fotosHero = destacados.filter((p) => imagenProducto(p)).slice(0, 3)
-  const productoHero = fotosHero[0] || null
+  // Escaparate del hero: un solo producto real con foto, tomado de los más vendidos.
+  const productoHero = destacados.find((p) => imagenProducto(p)) || null
+  const descuentoHero = productoHero
+    ? ahorroPorcentaje(productoHero.precio, productoHero.precio_tachado)
+    : 0
 
   return (
     <div className="home">
@@ -109,42 +111,32 @@ export default function Home() {
         </div>
         <div className="hero__arte">
           {productoHero ? (
-            <div className="hero__collage">
-              {fotosHero.map((producto, i) => (
-                <Link
-                  key={producto.id}
-                  to={`/producto/${producto.id}`}
-                  className={`hero__foto ${
-                    i === 0
-                      ? 'hero__foto--principal'
-                      : `hero__foto--secundaria hero__foto--secundaria--${i === 1 ? 'a' : 'b'}`
-                  }`}
-                >
-                  <img
-                    src={imagenProducto(producto)}
-                    alt={producto.nombre}
-                    className={fotoRecargada(producto) ? 'foto-serenada' : ''}
-                  />
-                  {i === 0 ? (
-                    <>
-                      <span className="hero__foto-etiqueta">{producto.categoria}</span>
-                      {ahorroPorcentaje(producto.precio, producto.precio_tachado) > 0 && (
-                        <span className="hero__foto-oferta">
-                          <i className="fi fi-rr-badge-percent" aria-hidden="true" />{' '}
-                          {ahorroPorcentaje(producto.precio, producto.precio_tachado)}% OFF
-                        </span>
-                      )}
-                      <span className="hero__foto-precio">
-                        <small>{producto.nombre}</small>
-                        <strong>{dinero(producto.precio)}</strong>
-                      </span>
-                    </>
-                  ) : (
-                    <span className="hero__foto-mini">{producto.nombre}</span>
-                  )}
-                </Link>
-              ))}
-            </div>
+            <Link
+              to={`/producto/${productoHero.id}`}
+              className="hero__destacado"
+              aria-label={`Ver ${productoHero.nombre}`}
+            >
+              <span className="hero__destacado-media">
+                <img
+                  src={imagenProducto(productoHero)}
+                  alt={productoHero.nombre}
+                  className={fotoRecargada(productoHero) ? 'foto-serenada' : ''}
+                />
+                <span className="hero__destacado-categoria">{productoHero.categoria}</span>
+                {descuentoHero > 0 && (
+                  <span className="hero__destacado-oferta">
+                    <i className="fi fi-rr-badge-percent" aria-hidden="true" /> {descuentoHero}% OFF
+                  </span>
+                )}
+              </span>
+              <span className="hero__destacado-info">
+                <span className="hero__destacado-nombre">{productoHero.nombre}</span>
+                <span className="hero__destacado-precio">{dinero(productoHero.precio)}</span>
+                <span className="hero__destacado-envio">
+                  <i className="fi fi-rr-shipping-fast" aria-hidden="true" /> Envío sin cargo
+                </span>
+              </span>
+            </Link>
           ) : (
             <div className="hero__plato" aria-hidden="true">
               <span><i className="fi fi-rr-pot" /></span>

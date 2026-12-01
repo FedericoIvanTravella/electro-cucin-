@@ -2990,9 +2990,12 @@ textarea:focus {
 
 .footer__logo {
   height: 2.4rem;
-  width: auto;
-  border-radius: 8px;
-  margin-bottom: 0.4rem;
+  width: 2.4rem;
+  padding: 0.3rem;
+  box-sizing: content-box;
+  background: var(--blanco);
+  border-radius: 10px;
+  margin-bottom: 0.5rem;
 }
 
 .footer__titulo {

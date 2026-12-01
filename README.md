@@ -28,12 +28,12 @@ El superusuario se crea **en el primer arranque** desde variables de entorno (ve
 
 | Vista | Captura | Qué demuestra |
 | --- | --- | --- |
-| Inicio | <img src="docs/capturas/01-home.png" alt="Inicio de Electro Cuciné con collage de productos, categorías con foto y barra de beneficios" width="260"> | Escaparate editorial: collage real, categorías con foto y beneficios. |
+| Inicio | <img src="docs/capturas/01-home.png" alt="Inicio de Electro Cuciné con header azul, hero y tarjeta de producto real, categorías con foto y barra de beneficios" width="260"> | Header azul con selector de apariencia, hero con producto destacado real, categorías con foto y beneficios. |
 | Catálogo | <img src="docs/capturas/02-catalogo.png" alt="Catálogo de productos con filtros y grilla densa" width="260"> | Filtros, chips rápidos y grilla densa de productos. |
 | Producto | <img src="docs/capturas/03-producto.png" alt="Detalle de producto con precio, stock y botones de compra" width="260"> | Detalle, precio, cuotas, stock y compra. |
 | Carrito | <img src="docs/capturas/04-carrito.png" alt="Carrito con un producto y resumen del pedido" width="260"> | Carrito, envío gratis y resumen. |
 | Nero | <img src="docs/capturas/05-chat-nero.png" alt="Chat de Nero respondiendo con freidoras reales" width="260"> | Asistente con productos reales y enlaces. |
-| Cuenta | <img src="docs/capturas/06-cuenta.png" alt="Menú de cuenta con sesión iniciada" width="260"> | Menú de cuenta y preferencias. |
+| Cuenta | <img src="docs/capturas/06-cuenta.png" alt="Menú de cuenta con sesión iniciada" width="260"> | Menú de cuenta: compras, favoritos y cerrar sesión. |
 | Mis compras | <img src="docs/capturas/07-mis-compras.png" alt="Historial de pedidos con una compra registrada" width="260"> | Pedidos, estados y repetir compra. |
 
 Guía completa (criterios, texto alternativo y cómo regenerar cada imagen): **[docs/CAPTURAS.md](docs/CAPTURAS.md)**.
@@ -64,7 +64,6 @@ Guía completa (criterios, texto alternativo y cómo regenerar cada imagen): **[
 - **Estados del pedido con mails automáticos**: el admin puede marcar cada pedido como **en camino** o **entregado** desde el panel; al hacerlo se le envía un mail automático al comprador y se registra en Auditoría.
 - **Alerta de poco stock por mail**: al hacer una venta que deja ≤5 unidades, el admin recibe un aviso por correo con el producto y cantidad.
 - **Aviso de vuelta de stock**: si un producto está agotado, el cliente puede dejar su correo (botón "Avisame cuando vuelva"); cuando el admin reabastece, se le avisa por mail automáticamente.
-- **Newsletter**: form en el footer para suscribirse; la cantidad de suscriptores figura como indicador en el panel admin → Resumen.
 
 ## Estructura
 

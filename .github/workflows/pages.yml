@@ -34,6 +34,16 @@ jobs:
           npm ci
           npm run build -- --base=/electro-cucin-/
           cp dist/index.html dist/404.html
+          # Rutas estáticas con su propio index.html: sin esto, abrir un
+          # enlace directo (p. ej. /mis-compras) responde 404 en Pages aunque
+          # la app se dibuje igual. Las rutas dinámicas (/producto/:id) siguen
+          # cubiertas por el 404.html.
+          for ruta in productos nosotros blog ayuda carrito favoritos mis-compras \
+                      login registro recuperar restablecer pago admin \
+                      terminos privacidad devoluciones; do
+            mkdir -p "dist/$ruta"
+            cp dist/index.html "dist/$ruta/index.html"
+          done
 
       - uses: actions/upload-pages-artifact@v3
         with:

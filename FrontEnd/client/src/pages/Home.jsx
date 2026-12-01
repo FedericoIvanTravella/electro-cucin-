@@ -3,13 +3,28 @@ import { Link } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import TestimoniosCarrusel from '../components/TestimoniosCarrusel'
 import Revelar from '../components/Revelar'
+import PortadaPromos from '../components/PortadaPromos'
+import PortadaTarjetas from '../components/PortadaTarjetas'
 import { GrillaSkeleton } from '../components/SkeletonProducto'
 import { useAuth } from '../context/AuthContext'
 import { useTema } from '../context/TemaContext'
+import { useFavoritos } from '../context/FavoritosContext'
 import { api } from '../lib/api'
-import { dinero, imagenProducto, ahorroPorcentaje, fotoRecargada } from '../lib/format'
+import { diasParaNavidad, elegirTarjetas } from '../lib/portada'
 
 const BASE = import.meta.env.BASE_URL || '/'
+
+// Producto del slide "Destacado" (batidora planetaria, tiene foto recortada).
+const ID_DESTACADO = 7
+
+function leerVistos() {
+  try {
+    const vistos = JSON.parse(localStorage.getItem('ec_vistos') || '[]')
+    return Array.isArray(vistos) ? vistos : []
+  } catch {
+    return []
+  }
+}
 
 const beneficios = [
   { icono: 'fi-rr-shipping-fast', titulo: 'Envío sin cargo', texto: 'En compras superiores a $150.000 en todo el país.' },
@@ -28,9 +43,10 @@ const categorias = [
 export default function Home() {
   const { usuario } = useAuth()
   const { tema } = useTema()
-  const esNavidad = tema === 'navideño'
+  const { favoritos } = useFavoritos()
   const [destacados, setDestacados] = useState([])
-  const [recientes, setRecientes] = useState([])
+  const [catalogo, setCatalogo] = useState(null)
+  const [recientes] = useState(leerVistos)
   const [cargando, setCargando] = useState(true)
 
   useEffect(() => {
@@ -38,115 +54,35 @@ export default function Home() {
     api('/productos/populares', { signal: controlador.signal })
       .then((data) => {
         setDestacados((data.productos || []).slice(0, 4))
+        setCargando(false)
       })
       .catch(() => {
         if (controlador.signal.aborted) return
         setDestacados([])
+        setCargando(false)
       })
-    try {
-      const vistos = JSON.parse(localStorage.getItem('ec_vistos') || '[]')
-      if (Array.isArray(vistos)) setRecientes(vistos)
-    } catch {
-      setRecientes([])
-    }
-    setCargando(false)
+    api('/productos', { signal: controlador.signal })
+      .then((data) => setCatalogo(data.productos || []))
+      .catch(() => {
+        if (!controlador.signal.aborted) setCatalogo([])
+      })
     return () => controlador.abort()
   }, [])
 
-  const masBarato = destacados.length
-    ? destacados.reduce((min, p) => (p.precio < min.precio ? p : min), destacados[0])
-    : null
-
-  // Escaparate del hero: un solo producto real con foto, tomado de los más vendidos.
-  const productoHero = destacados.find((p) => imagenProducto(p)) || null
-  const descuentoHero = productoHero
-    ? ahorroPorcentaje(productoHero.precio, productoHero.precio_tachado)
-    : 0
+  const productoDestacado = catalogo?.find((p) => p.id === ID_DESTACADO)
+  const tarjetas = elegirTarjetas({
+    productos: catalogo || [],
+    recientes,
+    favoritos,
+    excluir: [ID_DESTACADO]
+  })
+  const esNavidad = tema === 'navideño' || diasParaNavidad() <= 90
 
   return (
     <div className="home">
-      <section className="hero">
-        <div className="hero__texto">
-          <p className="hero__etiqueta">{esNavidad ? 'Especial Navidad 2026' : 'Cocina con tecnología'}</p>
-          <h1>
-            {esNavidad ? 'Regalos que ' : 'Electrodomésticos que '}<span>enamoran tu cocina</span>
-          </h1>
-          <p className="hero__bajada">
-            {esNavidad
-              ? 'Surprendé con la pava eléctrica, la cafetera o la freidora de aire que ya miran desde hace meses. Con NAVIDAD25, 25% OFF en todo.'
-              : 'Batidoras, hornos, cafeteras y más. Elegí tus productos, revisá el carrito y pagá en minutos.'}
-          </p>
-          <div className="hero__acciones">
-            <Link to="/productos" className="boton boton--primario boton--grande">
-              Ver productos
-            </Link>
-            {!usuario && (
-              <Link to="/registro" className="boton boton--fantasma boton--grande">
-                Crear mi cuenta
-              </Link>
-            )}
-          </div>
-          {usuario?.descuento?.activo && (
-            <p className="hero__descuento">
-              ¡Hola {usuario.nombre}! Tenés aplicado el {usuario.descuento.porcentaje}% de descuento
-              para mayores de 65 años.
-            </p>
-          )}
-          <ul className="hero__datos">
-            {destacados.length > 0 && masBarato && (
-              <li>
-                <strong>{dinero(masBarato.precio)}</strong>
-                <span>desde {masBarato.nombre.toLowerCase()}</span>
-              </li>
-            )}
-            <li>
-              <strong>+100</strong>
-              <span>productos para tu cocina</span>
-            </li>
-            <li>
-              <strong>4.8/5</strong>
-              <span>valoración de clientes</span>
-            </li>
-          </ul>
-        </div>
-        <div className="hero__arte">
-          {productoHero ? (
-            <Link
-              to={`/producto/${productoHero.id}`}
-              className="hero__destacado"
-              aria-label={`Ver ${productoHero.nombre}`}
-            >
-              <span className="hero__destacado-media">
-                <img
-                  src={imagenProducto(productoHero)}
-                  alt={productoHero.nombre}
-                  className={fotoRecargada(productoHero) ? 'foto-serenada' : ''}
-                />
-                <span className="hero__destacado-categoria">{productoHero.categoria}</span>
-                {descuentoHero > 0 && (
-                  <span className="hero__destacado-oferta">
-                    <i className="fi fi-rr-badge-percent" aria-hidden="true" /> {descuentoHero}% OFF
-                  </span>
-                )}
-              </span>
-              <span className="hero__destacado-info">
-                <span className="hero__destacado-nombre">{productoHero.nombre}</span>
-                <span className="hero__destacado-precio">{dinero(productoHero.precio)}</span>
-                <span className="hero__destacado-envio">
-                  <i className="fi fi-rr-shipping-fast" aria-hidden="true" /> Envío sin cargo
-                </span>
-              </span>
-            </Link>
-          ) : (
-            <div className="hero__plato" aria-hidden="true">
-              <span><i className="fi fi-rr-pot" /></span>
-              <span><i className="fi fi-rr-blender" /></span>
-              <span><i className="fi fi-rr-mug-hot" /></span>
-              <span><i className="fi fi-rr-utensils" /></span>
-            </div>
-          )}
-        </div>
-      </section>
+      <h1 className="sr-only">Electro Cuciné: electrodomésticos para tu cocina</h1>
+      <PortadaPromos navidad={esNavidad} destacado={productoDestacado} />
+      <PortadaTarjetas tarjetas={tarjetas} cargando={catalogo === null} usuario={usuario} />
 
       <section className="beneficios-seccion">
         <h2 className="sr-only">Beneficios de comprar en Electro Cuciné</h2>
@@ -220,24 +156,6 @@ export default function Home() {
         )}
       </Revelar>
 
-      {recientes.length > 0 && (
-        <Revelar as="section" className="seccion">
-          <div className="seccion__cabecera">
-            <div>
-              <h2>Vistos recientemente</h2>
-              <p className="seccion__bajada">Lo que te llamó la atención, guardado para cuando vuelvas.</p>
-            </div>
-          </div>
-          <div className="grilla-productos">
-            {recientes.slice(0, 4).map((p, i) => (
-              <Revelar key={p.id} delay={i * 80} className="revelar--item">
-                <ProductCard producto={p} />
-              </Revelar>
-            ))}
-          </div>
-        </Revelar>
-      )}
-
       <Revelar as="section" className="seccion">
         <div className="seccion__cabecera">
           <div>
@@ -248,21 +166,6 @@ export default function Home() {
         </div>
         <TestimoniosCarrusel />
       </Revelar>
-
-      <Revelar as="section" className="descuento">
-        <span className="descuento__numero" aria-hidden="true">30%</span>
-        <div className="descuento__texto">
-          <h2>Beneficio para mayores de 65 años</h2>
-          <p>
-            Registrate con tu fecha de nacimiento y, si tenés 65 años o más, el sistema aplica
-            automáticamente un <strong>30% de descuento</strong> en todo tu carrito.
-          </p>
-        </div>
-        <Link to={usuario ? '/productos' : '/registro'} className="boton boton--primario boton--grande">
-          {usuario ? 'Comprar ahora' : 'Quiero mi beneficio'}
-        </Link>
-      </Revelar>
-
     </div>
   )
 }

@@ -10,7 +10,7 @@ del catálogo).
 
 | Archivo | Qué demuestra | Cómo regenerarla |
 | --- | --- | --- |
-| [`01-home.png`](capturas/01-home.png) | Home: header azul con selector de apariencia (sol/luna/árbol), hero con **una tarjeta de producto real** (foto, categoría, precio, oferta y envío), barra de beneficios, categorías con foto y destacados. | `vite preview` → `/` → esperar a que carguen las fotos del hero y las cards → capturar. |
+| [`01-home.png`](capturas/01-home.png) | Home: header azul con selector de apariencia (sol/luna/árbol), **carrusel de promociones**, fila de tarjetas de productos con el beneficio 65+ y barra de beneficios. | `vite preview` → `/` → esperar a que carguen las fotos del carrusel y las tarjetas → capturar en el primer slide. |
 | [`02-catalogo.png`](capturas/02-catalogo.png) | Catálogo: filtros por categoría, orden, buscador, chips rápidos en una fila y grilla densa de productos con precio/oferta. | `…/productos` → esperar los 18 productos → capturar con la grilla visible. |
 | [`03-producto.png`](capturas/03-producto.png) | Detalle de producto: foto, precio, cuotas, stock, favoritos y botones **Comprar ahora** / **Agregar al carrito**. | `…/producto/1` → capturar sin abrir modales. |
 | [`04-carrito.png`](capturas/04-carrito.png) | Carrito con un producto, aviso de envío gratis y resumen del pedido. | Con el carrito vacío, desde el detalle clic en **Agregar al carrito** → ir a `…/carrito`. |

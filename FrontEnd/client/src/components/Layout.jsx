@@ -9,15 +9,10 @@ import Guirnalda from './Guirnalda'
 import VolverArriba from './VolverArriba'
 import ChatNero from './ChatNero'
 import TemaSelector from './TemaSelector'
+import { diasParaNavidad } from '../lib/portada'
 
 // Cuenta regresiva para Navidad (se calcula al cargar el módulo).
-const diasNavidad = (() => {
-  const hoy = new Date()
-  hoy.setHours(0, 0, 0, 0)
-  const navidad = new Date(hoy.getFullYear(), 11, 25)
-  if (hoy > navidad) navidad.setFullYear(navidad.getFullYear() + 1)
-  return Math.round((navidad - hoy) / 86400000)
-})()
+const diasNavidad = diasParaNavidad()
 
 // Barra superior: cinta de beneficios deslizante (marquee infinito).
 const PROMOS = [

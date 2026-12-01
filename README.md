@@ -28,7 +28,7 @@ El superusuario se crea **en el primer arranque** desde variables de entorno (ve
 
 | Vista | Captura | Qué demuestra |
 | --- | --- | --- |
-| Inicio | <img src="docs/capturas/01-home.png" alt="Inicio de Electro Cuciné con header azul, hero y tarjeta de producto real, categorías con foto y barra de beneficios" width="260"> | Header azul con selector de apariencia, hero con producto destacado real, categorías con foto y beneficios. |
+| Inicio | <img src="docs/capturas/01-home.png" alt="Inicio de Electro Cuciné con header azul, carrusel de promociones, tarjetas de productos y barra de beneficios" width="260"> | Header azul con selector de apariencia, carrusel de promociones, tarjetas personalizadas, beneficios y categorías. |
 | Catálogo | <img src="docs/capturas/02-catalogo.png" alt="Catálogo de productos con filtros y grilla densa" width="260"> | Filtros, chips rápidos y grilla densa de productos. |
 | Producto | <img src="docs/capturas/03-producto.png" alt="Detalle de producto con precio, stock y botones de compra" width="260"> | Detalle, precio, cuotas, stock y compra. |
 | Carrito | <img src="docs/capturas/04-carrito.png" alt="Carrito con un producto y resumen del pedido" width="260"> | Carrito, envío gratis y resumen. |
@@ -53,6 +53,7 @@ Guía completa (criterios, texto alternativo y cómo regenerar cada imagen): **[
 
 ## Funcionalidades extra
 
+- **Portada de Inicio**: carrusel de promociones (Navidad en temporada o con el tema navideño, envío y cuotas, producto destacado) con flechas, puntos, pausa y deslizamiento táctil; respeta `prefers-reduced-motion`. Debajo, tarjetas según lo que la persona vio, sus favoritos, ventas y ofertas, más el beneficio 65+. Las fotos recortadas del carrusel están en `FrontEnd/client/public/productos/hero/`.
 - **Correo de confirmación de compra**: tras pagar, se envía el detalle del pedido (ítems, totales, descuento 65+, cupón, dirección, entrega 24–48 h). Sin SMTP configurado se escribe en `BackEnd/data/outbox/*.json` (modo dev); con `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`/`SMTP_FROM` se envía de verdad (ver `.env.example`).
 - **Reseñas con estrellas**: solo compradores (con venta completada del producto) pueden valorar 1–5 estrellas con comentario; promedio real visible en cards y en el detalle (reemplaza el 4.8 fake anterior).
 - **Cupones de descuento**: `COCINA10` (−10%) y `CUCINE5` (−$5.000) seedeados; se aplican en el pago y quedan registrados en la venta. En el panel superusuario → **Cupones** hay CRUD completo (crear, (des)activar, eliminar, usos máximos).

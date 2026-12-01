@@ -27,6 +27,100 @@ const DEMO_USER = {
   descuento: { activo: false }
 }
 
+// ---------------------------------------------------------------
+// Historial de compras de la demo: tres pedidos ficticios armados
+// con productos reales del snapshot, para recorrer /mis-compras y
+// "repetir compra" sin backend. Los pedidos hechos durante la
+// sesión se agregan arriba del listado.
+// ---------------------------------------------------------------
+let demoVentas = null
+const CLAVE_HISTORIAL = 'ec_demo_ventas'
+
+function fechaSQL(fecha) {
+  const p = (n) => String(n).padStart(2, '0')
+  return `${fecha.getFullYear()}-${p(fecha.getMonth() + 1)}-${p(fecha.getDate())} ${p(fecha.getHours())}:${p(fecha.getMinutes())}:00`
+}
+
+function guardarHistorialDemo() {
+  try {
+    sessionStorage.setItem(CLAVE_HISTORIAL, JSON.stringify(demoVentas))
+  } catch {
+    /* sin sessionStorage (modo privado) sigue solo en memoria */
+  }
+}
+
+function historialDemo(demo) {
+  if (demoVentas) return demoVentas
+
+  // Recupera lo comprado en esta pestaña antes de recargar.
+  try {
+    const guardado = JSON.parse(sessionStorage.getItem(CLAVE_HISTORIAL) || 'null')
+    if (Array.isArray(guardado) && guardado.length > 0) {
+      demoVentas = guardado
+      return demoVentas
+    }
+  } catch {
+    /* dato corrupto: se vuelve a armar el historial */
+  }
+
+  const porId = new Map(demo.productos.map((p) => [p.id, p]))
+  const armar = (id, diasAtras, hora, estado, lineas, extra = {}) => {
+    const items = lineas
+      .map(([producto_id, cantidad], indice) => {
+        const producto = porId.get(producto_id)
+        if (!producto) return null
+        return {
+          id: indice + 1,
+          venta_id: id,
+          producto_id: producto.id,
+          nombre: producto.nombre,
+          precio: Number(producto.precio),
+          cantidad
+        }
+      })
+      .filter(Boolean)
+    const subtotal = items.reduce((suma, item) => suma + item.precio * item.cantidad, 0)
+    const cuponCodigo = extra.cupon_codigo || ''
+    const cuponDescuento =
+      cuponCodigo === 'COCINA10' ? Math.round(subtotal * 0.1 * 100) / 100 : Number(extra.cupon_descuento || 0)
+    const fecha = new Date(Date.now() - diasAtras * 86400000)
+    fecha.setHours(hora, 25, 0, 0)
+    return {
+      id,
+      fecha: fechaSQL(fecha),
+      estado,
+      subtotal,
+      descuento_pct: 0,
+      descuento_monto: 0,
+      cupon_codigo: cuponDescuento > 0 ? cuponCodigo : '',
+      cupon_descuento: cuponDescuento,
+      total: Math.max(0, subtotal - cuponDescuento),
+      metodo_pago: 'tarjeta',
+      cuotas: extra.cuotas || 1,
+      direccion_envio: extra.direccion_envio || '',
+      items
+    }
+  }
+
+  demoVentas = [
+    armar(1048, 2, 18, 'en_camino', [[35, 1], [6, 1]], {
+      direccion_envio: 'Av. Libertador 4560, Rosario',
+      cuotas: 3
+    }),
+    armar(1039, 13, 11, 'entregado', [[17, 1], [54, 2]], {
+      direccion_envio: 'Mitre 1240, Rosario',
+      cupon_codigo: 'COCINA10'
+    }),
+    armar(1026, 35, 9, 'completada', [[26, 1]], {
+      direccion_envio: 'Pellegrini 2340, Rosario',
+      cuotas: 6
+    })
+  ].filter((venta) => venta.items.length > 0)
+
+  guardarHistorialDemo()
+  return demoVentas
+}
+
 async function cargarDemo() {
   if (demoCache) return demoCache
   const res = await fetch(`${import.meta.env.BASE_URL}demo/productos.json`)
@@ -178,7 +272,10 @@ async function apiDemo(path, { method = 'GET', body } = {}) {
     }
     if (ruta === '/auth/me') return { usuario: DEMO_USER }
     if (ruta === '/auth/recuperar/verificar') return { valido: Boolean(params.get('token')) }
-    if (ruta === '/ventas/mias') return { ventas: [] }
+    if (ruta === '/ventas/mias') {
+      const ventas = historialDemo(demo)
+      return { ventas, total: ventas.length, pagina: 1, paginas: 1 }
+    }
     if (ruta === '/newsletter') return { ok: true }
     if (ruta === '/carrito') return { items: [] }
   }
@@ -222,22 +319,34 @@ async function apiDemo(path, { method = 'GET', body } = {}) {
       else if (cuponCodigo === 'CUCINE5') cuponDescuento = Math.min(5000, subtotal)
       else if (cuponCodigo === 'NAVIDAD25') cuponDescuento = Math.round(subtotal * 0.25 * 100) / 100
       const total = Math.max(0, Number((subtotal - cuponDescuento).toFixed(2)))
-      return {
-        venta: {
-          id: Math.floor(hoy.getTime() / 1000),
-          fecha,
-          items: lineas,
-          subtotal,
-          descuento_pct: 0,
-          descuento_monto: 0,
-          cupon_codigo: cuponDescuento > 0 ? cuponCodigo : '',
-          cupon_descuento: cuponDescuento,
-          total,
-          direccion_envio: body?.direccion_envio || '',
-          cuotas: Number(body?.cuotas || 1),
-          demo: true
-        }
+      const venta = {
+        id: Math.floor(hoy.getTime() / 1000),
+        fecha,
+        items: lineas,
+        subtotal,
+        descuento_pct: 0,
+        descuento_monto: 0,
+        cupon_codigo: cuponDescuento > 0 ? cuponCodigo : '',
+        cupon_descuento: cuponDescuento,
+        total,
+        direccion_envio: body?.direccion_envio || '',
+        cuotas: Number(body?.cuotas || 1),
+        demo: true
       }
+      // Queda arriba del historial de /mis-compras (mismo formato de fecha
+      // que el backend: "AAAA-MM-DD HH:MM:SS").
+      historialDemo(demo).unshift({
+        ...venta,
+        fecha: fechaSQL(hoy),
+        estado: 'completada',
+        metodo_pago: 'tarjeta',
+        items: venta.items.map((item, i) => ({
+          ...item,
+          producto_id: Number(body?.items?.[i]?.producto_id) || null
+        }))
+      })
+      guardarHistorialDemo()
+      return { venta }
     }
     if (ruta === '/newsletter') return { ok: true }
     if (ruta === '/avisos') return { ok: true }

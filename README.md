@@ -34,7 +34,7 @@ El superusuario se crea **en el primer arranque** desde variables de entorno (ve
 | Carrito | <img src="docs/capturas/04-carrito.png" alt="Carrito con un producto y resumen del pedido" width="260"> | Carrito, envío gratis y resumen. |
 | Nero | <img src="docs/capturas/05-chat-nero.png" alt="Chat de Nero respondiendo con freidoras reales" width="260"> | Asistente con productos reales y enlaces. |
 | Cuenta | <img src="docs/capturas/06-cuenta.png" alt="Menú de cuenta con sesión iniciada" width="260"> | Menú de cuenta: compras, favoritos y cerrar sesión. |
-| Mis compras | <img src="docs/capturas/07-mis-compras.png" alt="Historial de pedidos con una compra registrada" width="260"> | Pedidos, estados y repetir compra. |
+| Mis compras | <img src="docs/capturas/07-mis-compras.png" alt="Historial de pedidos con tres compras en distintos estados" width="260"> | Pedidos, estados, cupón y repetir compra. |
 
 Guía completa (criterios, texto alternativo y cómo regenerar cada imagen): **[docs/CAPTURAS.md](docs/CAPTURAS.md)**.
 

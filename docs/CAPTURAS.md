@@ -2,11 +2,11 @@
 
 Este set cubre el recorrido completo de la tienda en **7 imágenes**, a **1440 px de ancho**, en formato
 **PNG** y sin `fullPage` (se captura el viewport, igual que lo que ve el usuario al abrir la página).
-Las `01` a `06` se regeneraron tras el rediseño (identidad azul) desde el build estático de la demo
+Las siete se regeneraron tras el rediseño (identidad azul) desde el build estático de la demo
 (`VITE_DEMO=1 npm run build -- --base=/electro-cucin-/` + `vite preview`) con Chrome headless vía CDP
-(`--window-size=1440,900`), vaciando el carrito antes de cada toma. La `07` todavía muestra el diseño
-anterior: se toma contra el backend local (`npm run build` + `npm start`, `http://localhost:3001`)
-con sesión iniciada.
+(`--window-size=1440,900`), vaciando el carrito antes de cada toma. En la demo no hay backend: el
+historial de `/mis-compras` sale del mock de `src/lib/api.js` (pedidos ficticios con productos reales
+del catálogo).
 
 | Archivo | Qué demuestra | Cómo regenerarla |
 | --- | --- | --- |
@@ -16,12 +16,11 @@ con sesión iniciada.
 | [`04-carrito.png`](capturas/04-carrito.png) | Carrito con un producto, aviso de envío gratis y resumen del pedido. | Con el carrito vacío, desde el detalle clic en **Agregar al carrito** → ir a `…/carrito`. |
 | [`05-chat-nero.png`](capturas/05-chat-nero.png) | Nero: chat abierto con saludo, sugerencias y respuesta con **3 freidoras reales** (foto, precio, stock y enlace al detalle). | `…/` → clic en el botón flotante de Nero → clic en *¿Qué freidoras tenés?* → esperar la respuesta → capturar. |
 | [`06-cuenta.png`](capturas/06-cuenta.png) | Menú de cuenta con sesión iniciada: avatar, nombre de usuario, Mis compras, Favoritos, panel del superusuario y cerrar sesión. La **apariencia** (claro/oscuro/navideño) ya no vive acá: se elige con el selector visible del header. | `…/` → clic en el ícono **Mi cuenta** del header → capturar con el menú desplegado. |
-| [`07-mis-compras.png`](capturas/07-mis-compras.png) | Historial de pedidos: número de pedido, fecha, estado, ítems, total, botón *Repetir compra* y estimación de entrega. | Con sesión iniciada, ir a `http://localhost:3001/mis-compras` con al menos una venta registrada. |
+| [`07-mis-compras.png`](capturas/07-mis-compras.png) | Historial de pedidos: tres pedidos con estados distintos (En camino con estimación de entrega, Entregado con cupón, Completada con *Repetir compra*), fecha, ítems, total y dirección de envío. | `vite preview` → `/mis-compras` → esperar los 3 pedidos del historial demo → capturar. |
 
-> La captura `06` usa la sesión de la demo (usuario simulado *Martín Pereyra*); `07` usa la cuenta
-> local de prueba `pruebacarrito` y el pedido `#8`, una **venta de prueba creada en la base local**
-> (`BackEnd/data/`, ignorada por git) solo para documentar el historial. No hay datos de clientes
-> reales en ninguna imagen.
+> Las capturas `06` y `07` usan la sesión de la demo (usuario simulado *Martín Pereyra*). Los tres
+> pedidos del historial son **ficticios y están embebidos en el mock de la demo** (`src/lib/api.js`),
+> armados con productos reales del catálogo; no hay datos de clientes reales en ninguna imagen.
 
 ## Cómo insertarlas en Markdown
 

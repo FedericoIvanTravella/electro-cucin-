@@ -464,6 +464,16 @@ textarea:focus {
   font-weight: 700;
 }
 
+/* Apariencia y menús del header: sin animación si el usuario pide menos movimiento. */
+@media (prefers-reduced-motion: reduce) {
+  .tema-selector__boton,
+  .navbar__nav.abierto,
+  .cuenta-menu {
+    animation: none;
+    transition: none;
+  }
+}
+
 .control-tema--ciclo {
   display: none;
 }

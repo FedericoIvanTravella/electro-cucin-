@@ -44,6 +44,17 @@ jobs:
             mkdir -p "dist/$ruta"
             cp dist/index.html "dist/$ruta/index.html"
           done
+          # Ruta de detalle por cada producto del catálogo: los enlaces
+          # compartidos (/producto/12) también responden 200.
+          node -e '
+            const fs = require("fs");
+            const { productos } = JSON.parse(fs.readFileSync("public/demo/productos.json", "utf8"));
+            for (const p of productos) {
+              fs.mkdirSync(`dist/producto/${p.id}`, { recursive: true });
+              fs.copyFileSync("dist/index.html", `dist/producto/${p.id}/index.html`);
+            }
+            console.log(`Rutas de producto generadas: ${productos.length}`);
+          '
 
       - uses: actions/upload-pages-artifact@v3
         with:
